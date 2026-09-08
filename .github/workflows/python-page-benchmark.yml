@@ -65,6 +65,8 @@ jobs:
       - uses: astral-sh/setup-uv@v10.0.1
         with:
           version: "0.12.5"
+      - name: Trust the container checkout
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Prepare pinned runtime
         run: python3 -B ../../../scripts/runtime.py prepare
       - name: Run page freeze tests

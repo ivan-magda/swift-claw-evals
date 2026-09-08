@@ -24,6 +24,8 @@ jobs:
           persist-credentials: false
       - name: Install system dependencies
         run: apt-get update && apt-get install -y --no-install-recommends git python3 libsqlite3-dev ca-certificates tzdata
+      - name: Trust the container checkout
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Prepare pinned runtime
         run: python3 -B scripts/runtime.py prepare
       - name: Show toolchain
