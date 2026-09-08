@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from benchmark_core.canonical import canonical_sha256, load_object, write
 from scheduled_learning_v1.execution.budgets import AggregateBudget
 from scheduled_learning_v1.execution.operations import Operations
+from scheduled_learning_v1.execution.task_configuration import swift_system_prompt_source
 from scheduled_learning_v1.frozen_contract import AGGREGATE_BUDGETS
 from scheduled_learning_v1.replay_controller import EventJournal
 from scheduled_learning_v1.worker_bridge import WorkerBridge
@@ -104,7 +105,7 @@ def _copy_inputs(source_repository: Path, runtime_repository: Path) -> None:
     system_prompt = Path("Sources/ClawAgent/Context/SystemPrompt.swift")
     target = runtime_repository / system_prompt
     target.parent.mkdir(parents=True)
-    shutil.copy2(source_repository / system_prompt, target)
+    shutil.copy2(swift_system_prompt_source(source_repository), target)
     for directory in ("corpus", "gold", "prompts"):
         shutil.copytree(source_root / directory, runtime_root / directory)
     (runtime_root / "freeze").mkdir(parents=True)

@@ -1,0 +1,69 @@
+name: Laboratory Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: laboratory-lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  swift-format:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    container: swift:6.3.2
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check laboratory Swift layout
+        run: swift format lint --recursive --strict Sources Tests BuildTools/Package.swift BuildTools/Sources
+      - name: Enforce multiline conditional and loop bodies
+        run: >-
+          swift run --package-path BuildTools swiftformat
+          --config "$GITHUB_WORKSPACE/BuildTools/conditional-bodies.swiftformat" --lint
+          "$GITHUB_WORKSPACE/Sources" "$GITHUB_WORKSPACE/Tests"
+          "$GITHUB_WORKSPACE/BuildTools/Package.swift" "$GITHUB_WORKSPACE/BuildTools/Sources"
+
+  swiftlint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Run SwiftLint
+        uses: docker://ghcr.io/realm/swiftlint:0.65.0
+
+  runtime-tooling:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.0.1
+        with:
+          version: "0.12.5"
+      - name: Check runtime tooling format
+        run: uv run --project experiments/scheduled-task-learning/scheduled-learning-v1 ruff format --check scripts/runtime.py scripts/tests
+      - name: Check runtime tooling lint
+        run: uv run --project experiments/scheduled-task-learning/scheduled-learning-v1 ruff check scripts/runtime.py scripts/tests
+
+  workflow-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: actionlint
+        run: docker run --rm -v "${{ github.workspace }}:/repo" -w /repo rhysd/actionlint:1.7.12 -color
+      - name: zizmor
+        run: pipx run zizmor==1.26.1 .

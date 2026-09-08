@@ -386,7 +386,7 @@ def _build_corpus_receipt(
 def _load_context(benchmark_root: Path) -> _AuthoringContext:
     root = benchmark_root.resolve()
     repository_root = next(
-        (parent for parent in root.parents if (parent / "Package.swift").is_file()),
+        (parent for parent in root.parents if (parent / _PROTOCOL_PATH).is_file()),
         None,
     )
     if repository_root is None:

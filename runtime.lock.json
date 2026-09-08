@@ -1,0 +1,5 @@
+{
+  "schema": "swift-claw-runtime-lock/v1",
+  "repository": "https://github.com/ivan-magda/swift-claw.git",
+  "revision": "2464a9dabd83014fc4d0b71c4607d1d838ffcf19"
+}

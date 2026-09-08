@@ -1,13 +1,15 @@
-# swift-claw — Testing
+# swift-claw-evals — Testing
 
 |             |                                                                                                                |
 | ----------- | -------------------------------------------------------------------------------------------------------------- |
 | **Status**  | Normative testing conventions                                                                                  |
-| **Date**    | 2026-08-25                                                                                                     |
+| **Date**    | 2026-09-08                                                                                                     |
 | **Owner**   | Ivan Magda                                                                                                     |
-| **Related** | [`ARCHITECTURE.md`](./ARCHITECTURE.md) (esp. §12 untrusted data) · [`../CLAUDE.md`](../CLAUDE.md) (code style) |
+| **Related** | [`ARCHITECTURE.md`](./ARCHITECTURE.md) (laboratory boundary) · [`../AGENTS.md`](../AGENTS.md) (code style) |
 
 > **Authority.** This document is the normative guide for what to test and how. It states the principles a test must satisfy to earn its place in the suite, and the swift-claw-specific conventions that apply them. It is a companion to `ARCHITECTURE.md`: that spec says what the system must do; this one says how we prove it keeps doing it. Where a test and this guide disagree, rewrite the test.
+>
+> These conventions were inherited from the product testing guide. Product-specific examples explain the principles; only the contracts exercised by the laboratory belong in this suite. The complete product checks remain in `swift-claw`.
 >
 > This is a _principles_ document, not a review. It deliberately contains no point-in-time audit of the current suite (coverage numbers, lists of tests to delete) — that belongs in a PR or issue and goes stale the moment a test changes.
 
@@ -15,7 +17,7 @@
 
 ## 1. Why we test
 
-The goal of the suite is **sustainable development speed** — the freedom to refactor and extend the daemon without fear of silent regressions — not a coverage number. A test exists to buy confidence that observable behavior is intact. It follows that **a test has a cost as well as a value**: it must be read, maintained, and kept honest. A test whose upkeep exceeds its fault-detecting value is net-negative and should be deleted, not tolerated. Judge every test on both sides of that ledger.
+The goal of the suite is **sustainable development speed** — the freedom to refactor and extend the laboratory and its integration with the runtime without fear of silent regressions — not a coverage number. A test exists to buy confidence that observable behavior is intact. It follows that **a test has a cost as well as a value**: it must be read, maintained, and kept honest. A test whose upkeep exceeds its fault-detecting value is net-negative and should be deleted, not tolerated. Judge every test on both sides of that ledger.
 
 ## 2. The four pillars
 
@@ -37,7 +39,7 @@ This is the root principle; every rule below is downstream of it.
 - **Drive the system through its public seam the way a real caller does**, so that a failure implies a genuine break in a contract someone depends on.
 - **Confidence through realism**: prefer the arrangement that most resembles real usage, within the speed budget.
 
-For swift-claw this means we assert on the **observable effects** the harness produces: outbox payloads, run-state transitions (§7 FSM), persisted rows, the network-egress list, the taint/sensitivity flags on a context snapshot, and the _typed_ error at a seam — never on private structure or call order.
+For the laboratory and the pinned product this means we assert on the **observable effects** the harness produces: outbox payloads, run-state transitions (product architecture §7), persisted rows, the network-egress list, the taint/sensitivity flags on a context snapshot, and the _typed_ error at a seam — never on private structure or call order.
 
 ### 3.1 Assert the effect, not the interaction
 
@@ -72,7 +74,7 @@ swift-claw is IO- and concurrency-heavy, so a **diamond/honeycomb lean is correc
 
 - Keep the **pure domain core** (context assembly, budget fitting, FSM transitions, policy gates, parsers, ranking) covered by **fast, sociable unit tests**. This is the widest, cheapest layer and it should stay that way.
 - Accept that the behavior worth protecting at the **seams** (router → lane → store → dispatcher, streaming turn, migrations) only exists when several real units run together. Those integration tests are load-bearing; write them against real stores and scripted unmanaged doubles.
-- Reserve a **thin acceptance layer** for the end-to-end security and persistence invariants (§12 fencing, SSRF/exfil boundaries, single-owner access, crash recovery).
+- Reserve a **thin acceptance layer** for the runtime invariants the harness actually exercises (fencing, policy boundaries, and process recovery); the product suite owns daemon persistence and owner access.
 
 Do not manufacture solitary unit tests for glue whose only real behavior is the wiring — test the wiring at the seam.
 
@@ -103,12 +105,13 @@ A flaky test — one that passes and fails with no change to code — is worse t
 
 ### 6.2 Native integration workload in macOS CI
 
-macOS CI runs `ClawCoderTests` in a separate test process from the remaining suite. Its real native
+The product's macOS CI runs `ClawCoderTests` in a separate test process from the remaining suite. Its real native
 process and Git fixtures add enough concurrent workload to delay unrelated acceptance waits on the
 CI runner. The complementary `--skip ClawCoderTests` and `--filter ClawCoderTests` invocations run
 every test; both retain Swift Testing's normal parallel execution. Keep both invocations together.
-A plain local `swift test` still runs the complete suite in one process and can be more sensitive to
-constrained host capacity.
+A plain product `swift test` still runs the complete suite in one process and can be more sensitive to
+constrained host capacity. The laboratory composes its own test targets only, so its macOS CI does
+not reproduce the product Coder split.
 
 ## 7. Readability: DAMP and DRY are not opposites
 
@@ -116,12 +119,12 @@ constrained host capacity.
 
 - **DRY the "how-to"** — extract fixtures, builders, and scripted doubles into helpers so mechanics appear once.
 - **DAMP the "what"** — keep the scenario narrative (arrange / act / assert) descriptive and legible in the test body. A test should read as a self-contained specification.
-- Follow **Given-When-Then**: separate the body with `// given` / `// when` / `// then` (see `CLAUDE.md`).
-- **One nameable responsibility per test file** — when a suite grows a second one, split it into a sibling file rather than appending. This is the `CLAUDE.md` "extract before you extend" rule at the test seam.
+- Follow **Given-When-Then**: separate the body with `// given` / `// when` / `// then` (see `AGENTS.md`).
+- **One nameable responsibility per test file** — when a suite grows a second one, split it into a sibling file rather than appending. This is the `AGENTS.md` "extract before you extend" rule at the test seam.
 
 ### 7.1 One source of truth for every value
 
-Do not re-type a value the production code already names. Assert through the **enum `rawValue` or named constant the code emits** — `RunState.done.rawValue`, the budget-cap constant, the `<claw-untrusted>` fence token, the truncation marker — not a duplicated string literal. A rename should touch one place. This is the `CLAUDE.md` "no magic strings / canonical abstractions" rule applied at the test seam.
+Do not re-type a value the production code already names. Assert through the **enum `rawValue` or named constant the code emits** — `RunState.done.rawValue`, the budget-cap constant, the `<claw-untrusted>` fence token, the truncation marker — not a duplicated string literal. A rename should touch one place. This is the `AGENTS.md` "no magic strings / canonical abstractions" rule applied at the test seam.
 
 ### 7.2 Do not freeze incidental detail
 
@@ -211,7 +214,7 @@ A test in this repo:
 - [ ] asserts an **observable effect** (outbox payload, run state, persisted row, egress list, typed error), not private structure or call order;
 - [ ] uses a **real GRDB store** for anything touching SQL/FTS/migrations/triggers, and a **scripted double at the protocol seam** for the LLM provider and Telegram;
 - [ ] references the **enum `rawValue` / named constant** the production code emits, not a duplicated literal;
-- [ ] reuses a shared double from **`Sources/ClawTestSupport`** (the one cross-target support module) rather than re-declaring one — a double defined in a per-target `*TestSupport.swift` is invisible to sibling test targets, so promote it to `ClawTestSupport` before duplicating;
+- [ ] reuses a shared double from the pinned product's **`.runtime/product/Sources/ClawTestSupport`** (the cross-target support module) rather than re-declaring one — a double defined in a per-target `*TestSupport.swift` is invisible to sibling test targets, so promote it to `ClawTestSupport` before duplicating;
 - [ ] pins the **load-bearing fields** of any rendered output, not the full copy blob or incidental counts/ids;
 - [ ] synchronizes on a **gate or emitted signal**, never a `sleep`;
 - [ ] builds its **own fresh environment** and cleans up; does not depend on order;

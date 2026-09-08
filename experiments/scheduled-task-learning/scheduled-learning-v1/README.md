@@ -6,19 +6,19 @@ algorithm (Issue 170) through one page-change adapter, per the M3 spec
 frozen validation protocol (`docs/research/172-validation-protocol.md`). Its offline checks never call
 a model, and it does not modify production Swift targets.
 
-## Fresh-run readiness
+## Historical run
 
-This checkout is prepared for a new scheduled-learning run. The historical canonical owner
-approval and results are not part of the current tree; their exact bytes remain recoverable from
-commits `01fd1637` and `6d0a8077`.
+The committed freeze, owner approval, results, and exact interop fixture preserve the original
+`swift-claw` experiment. Its final report is `incomplete_failed` with `m4_blocked: true`: regression
+pairs passed, the active score failed its gate, and restart evidence is absent. These bytes and
+their original product commits are archival evidence, not a freeze of this extracted checkout.
 
-The committed `freeze/manifest-input.json` and `freeze/manifest.json` are the fresh checkpoint for
-the current source, protocol, budget, and release executable. A freeze is not authorization. Do not
-run `scored` until the owner explicitly approves the exact manifest SHA-256, freeze commit, release
-executable SHA-256, and budget `10/5/1/38/5,045,184`. A prior general “go,” M0 authorization,
-historical M3 approval, or issue approval does not authorize this run.
+Do not re-freeze or overwrite the historical run to make it match the new repository. A new live
+experiment needs a separate run root, bindings to both the evals and product revisions, and owner
+authorization of that exact manifest, executable, and budget. Historical approval does not
+authorize it. See the repository's `docs/ARCHITECTURE.md` for the extraction boundary.
 
-This package is a fresh, scenario-neutral experiment root. It reuses the completed replay-core
+This scenario-neutral experiment root reuses the completed replay-core
 contracts from `benchmark_learning.learning_contract` / `benchmark_learning.learning_replay` and the
 frozen `page_benchmark` validation/scoring/sealing functions, but its own corpus, gold data, split,
 prompts, schemas, and gates are independent of Protocol 0.6 and M0.
@@ -33,31 +33,28 @@ prompts, schemas, and gates are independent of Protocol 0.6 and M0.
 
 ## Deterministic commands
 
-Run all checks from this directory:
+Prepare the pinned product source and run checks from this directory:
 
 ```sh
+python3 -B ../../../scripts/runtime.py prepare
 scripts/lint.sh
 scripts/test.sh
 uv run python -B -m scheduled_learning_v1.conformance .
-uv run python -B -m scheduled_learning_v1.freeze verify .
 ```
 
 `scripts/lint.sh` runs Ruff (format + lint) and Mypy strict over `scheduled_learning_v1`,
 `page_change_m3`, and `tests`, plus the sibling `benchmark-core/benchmark_core` and
 `benchmark-core/benchmark_learning` source roots. `scripts/test.sh` runs the package's `unittest`
-suite. Both are offline: no network access, no model credentials, no live provider call.
+suite. Once dependencies and pinned product source are prepared, these checks make no live
+provider calls and need no model credentials. Preparation may download source and dependencies.
 
-The dedicated `python-scheduled-learning-v1.yml` workflow runs only `scripts/lint.sh`,
-`scripts/test.sh`, and the replay conformance command above. Its jobs have no environment or secret
+The dedicated `python-scheduled-learning-v1.yml` workflow prepares the pinned source, runs
+`scripts/lint.sh`, `scripts/test.sh`, and replay conformance. Its jobs have no environment or secret
 inputs, and the workflow never invokes the scored command.
 
 This package depends on `swift-claw-benchmark-core` and `page-benchmark` through local `uv` path
 sources (`../benchmark-core`, `../page-change`); `uv.lock` pins the resolved dependency graph.
 
-Verify the fresh freeze offline before requesting owner authorization:
-
-```sh
-uv run python -B -m scheduled_learning_v1.freeze verify .
-```
-
-Before approval exists, successful output ends with `owner_approval=absent`.
+Historical freeze verification requires the original repository snapshot and executable referenced
+by that freeze. It is expected to reject this extracted working tree because protected paths and
+source bytes changed; passing replay conformance does not renew the archived authorization.

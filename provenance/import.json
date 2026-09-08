@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "source_repository": "https://github.com/ivan-magda/swift-claw.git",
+  "source_revision": "816ba85d8edcfdf96c54958ae34af96e1504cae1",
+  "source_archive_tag": "archive/scheduled-learning-laboratory-2026-09-08",
+  "laboratory_import_revision": "8a47a510b07326d968a6a0ff901ad6c3e498e1d5",
+  "preserved_file_count": 670,
+  "preserved_git_tree_entries_sha256": "d5e5d0a9bdac0f3e1a5e85662a3d43e16e46750ce3f7e85fd497aeff52c83a14",
+  "transferred_directories": [
+    "experiments/scheduled-task-learning",
+    "tools/page_change_freeze",
+    "Sources/ClawEvaluation",
+    "Sources/claw-eval",
+    "Tests/ClawEvaluationTests"
+  ],
+  "transferred_files": [
+    "docs/research/118-scenario-decision.md",
+    "docs/research/118-validation-protocol.md",
+    "docs/research/172-validation-protocol.md",
+    ".github/workflows/python-page-benchmark.yml",
+    ".github/workflows/python-dependency-benchmark.yml",
+    ".github/workflows/python-scheduled-learning-v1.yml"
+  ],
+  "historical_evidence": "Manifests, approvals, binaries and results identify original swift-claw commits. The import preserves Git blob identities and modes; it does not rebind or reauthorize those experiments."
+}

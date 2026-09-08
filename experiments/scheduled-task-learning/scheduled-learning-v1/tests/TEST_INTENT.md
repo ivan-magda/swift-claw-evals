@@ -4,6 +4,17 @@ This is the pre-commit redundancy pass required by `docs/TESTING.md` §9.1. Ever
 one primary observable risk, a distinct reachable mutant, and a nearest existing test that would not
 catch it.
 
+## Repository extraction
+
+| Risk | Production branch or seam | Nearest existing test | Unique reachable mutant | Primary test |
+| --- | --- | --- | --- | --- |
+| A locked evals checkout derives worker policy from an unrelated local product source when its pinned checkout is missing | `swift_runtime_identity` source admission through `swift_system_prompt_source` | `test_task_configuration_binds_carrier_and_exact_swift_runtime_identity` has a prepared source checkout and never removes it beside a legacy source | Fall back to root `Sources` when `.runtime/product` is missing despite `runtime.lock.json` | `test_runtime_identity::RuntimeIdentityTests::test_locked_checkout_requires_pinned_product_source` |
+
+The existing task configuration and exact interop fixture tests remain the primary owners of
+identity projection and historical-layout compatibility. The new test observes only failure to
+derive an identity after the pinned source disappears; it does not duplicate policy hashing or
+fixture bytes. The CI allowlist adaptation keeps its existing mutation coverage and adds no test.
+
 ## Package scaffold (Task 1)
 
 | Risk | Production branch or seam | Nearest existing test | Unique reachable mutant | Primary test |

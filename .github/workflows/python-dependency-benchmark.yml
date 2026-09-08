@@ -6,11 +6,13 @@ on:
     paths:
       - "experiments/scheduled-task-learning/benchmark-core/**"
       - "experiments/scheduled-task-learning/dependency-prioritization/**"
+      - "docs/research/118-validation-protocol.md"
       - ".github/workflows/python-dependency-benchmark.yml"
   pull_request:
     paths:
       - "experiments/scheduled-task-learning/benchmark-core/**"
       - "experiments/scheduled-task-learning/dependency-prioritization/**"
+      - "docs/research/118-validation-protocol.md"
       - ".github/workflows/python-dependency-benchmark.yml"
   workflow_dispatch:
 

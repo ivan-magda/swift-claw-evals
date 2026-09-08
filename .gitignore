@@ -12,3 +12,11 @@ __pycache__/
 .ruff_cache/
 .env
 *.key
+
+# Generated from the exact product revision by scripts/runtime.py.
+/Package.swift
+/Package.resolved
+
+# Python package build outputs.
+build/
+dist/

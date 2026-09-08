@@ -1,0 +1,72 @@
+name: Swift Laboratory
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: swift-laboratory-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-linux:
+    runs-on: ubuntu-24.04-arm
+    container: swift:6.3-noble
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install system dependencies
+        run: apt-get update && apt-get install -y --no-install-recommends git python3 libsqlite3-dev ca-certificates tzdata
+      - name: Prepare pinned runtime
+        run: python3 -B scripts/runtime.py prepare
+      - name: Show toolchain
+        run: swift --version
+      - uses: actions/cache@v6
+        with:
+          path: .build
+          key: ${{ runner.os }}-${{ runner.arch }}-spm-${{ hashFiles('runtime.lock.json', 'Package.resolved') }}
+          restore-keys: ${{ runner.os }}-${{ runner.arch }}-spm-
+      - name: Test runtime source preparation and verification
+        run: python3 -B -m unittest discover -s scripts/tests -v
+      - name: Build laboratory
+        run: swift build
+      - name: Run deterministic laboratory tests
+        run: swift test
+      - name: Verify product and laboratory source binding
+        run: python3 -B scripts/runtime.py verify
+
+  test-macos:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Select Swift 6.3 toolchain
+        run: |
+          sudo xcode-select -s /Applications/Xcode_26.6.app
+          swift --version
+          swift --version 2>&1 | grep -qF "Swift version 6.3" \
+            || { echo "::error::Expected a Swift 6.3.x toolchain"; exit 1; }
+      - name: Prepare pinned runtime
+        run: python3 -B scripts/runtime.py prepare
+      - uses: actions/cache@v6
+        with:
+          path: .build
+          key: ${{ runner.os }}-${{ runner.arch }}-spm-${{ hashFiles('runtime.lock.json', 'Package.resolved') }}
+          restore-keys: ${{ runner.os }}-${{ runner.arch }}-spm-
+      - name: Test runtime source preparation and verification
+        run: python3 -B -m unittest discover -s scripts/tests -v
+      - name: Build laboratory
+        run: swift build
+      - name: Run deterministic laboratory tests
+        run: swift test
+      - name: Verify product and laboratory source binding
+        run: python3 -B scripts/runtime.py verify

@@ -26,16 +26,19 @@ conformance cases stay outside that workspace.
 
 ## Deterministic commands
 
-Run all checks from this directory:
+Prepare pinned product sources and run checks from this directory. Aggregate tests inspect the
+generated Swift package; preparation may download the pinned product but does not call a model.
 
 ```sh
-python3 -m unittest discover -s tests -v
+python3 -B ../../../scripts/runtime.py prepare
+scripts/lint.sh
+scripts/test.sh
 ```
 
 Validate all fixture, family, leakage, and split-coverage contracts:
 
 ```sh
-python3 -m page_benchmark.fixtures .
+uv run python -B -m page_benchmark.fixtures .
 ```
 
 Run the exact 24-case scorer corpus (24/24 is required):

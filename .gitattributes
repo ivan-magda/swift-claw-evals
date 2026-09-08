@@ -1,0 +1,2 @@
+# Frozen advisory snapshots preserve exact upstream bytes.
+experiments/scheduled-task-learning/dependency-prioritization/sources/snapshots/** -whitespace

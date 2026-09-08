@@ -7,12 +7,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-paths=(Sources Tests Package.swift BuildTools/Package.swift BuildTools/Sources)
+paths=(Sources Tests BuildTools/Package.swift BuildTools/Sources)
 repository_root=$PWD
 wrap_format_paths=(
   "$repository_root/Sources"
   "$repository_root/Tests"
-  "$repository_root/Package.swift"
   "$repository_root/BuildTools/Package.swift"
   "$repository_root/BuildTools/Sources"
 )

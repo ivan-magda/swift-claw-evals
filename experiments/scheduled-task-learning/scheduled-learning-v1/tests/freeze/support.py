@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from benchmark_core.canonical import canonical_sha256, write
+from scheduled_learning_v1.execution.task_configuration import swift_system_prompt_source
 
 PROJECT_PATH = Path("experiments/scheduled-task-learning/scheduled-learning-v1")
 REAL_REPOSITORY_ROOT = Path(__file__).resolve().parents[5]
@@ -34,7 +35,6 @@ _COPY_DIRECTORIES = (
 _COPY_FILES = (
     "Package.resolved",
     "Package.swift",
-    "Sources/ClawAgent/Context/SystemPrompt.swift",
     "docs/research/172-validation-protocol.md",
 )
 
@@ -72,6 +72,9 @@ def create_repository() -> FreezeTestRepository:
         target = repository_root / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, target)
+    system_prompt = swift_system_prompt_source(repository_root)
+    system_prompt.parent.mkdir(parents=True)
+    shutil.copy2(swift_system_prompt_source(REAL_REPOSITORY_ROOT), system_prompt)
     for relative in _COPY_DIRECTORIES:
         shutil.copytree(
             REAL_REPOSITORY_ROOT / relative,

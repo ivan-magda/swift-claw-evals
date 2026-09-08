@@ -9,8 +9,8 @@ on:
       - "docs/research/118-validation-protocol.md"
       - "tools/page_change_freeze/**"
       - "Sources/**"
-      - "Package.swift"
-      - "Package.resolved"
+      - "runtime.lock.json"
+      - "scripts/runtime.py"
       - ".github/workflows/python-page-benchmark.yml"
   pull_request:
     paths:
@@ -19,8 +19,8 @@ on:
       - "docs/research/118-validation-protocol.md"
       - "tools/page_change_freeze/**"
       - "Sources/**"
-      - "Package.swift"
-      - "Package.resolved"
+      - "runtime.lock.json"
+      - "scripts/runtime.py"
       - ".github/workflows/python-page-benchmark.yml"
   workflow_dispatch:
 
@@ -48,19 +48,30 @@ jobs:
           version: "0.12.5"
       - name: Run scripts/lint.sh
         run: scripts/lint.sh
+      - name: Lint shared benchmark contracts and reference reducer
+        working-directory: experiments/scheduled-task-learning/benchmark-core
+        run: scripts/lint.sh
 
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    container: swift:6.3-noble
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Install system dependencies
+        run: apt-get update && apt-get install -y --no-install-recommends git python3 ca-certificates
       - uses: astral-sh/setup-uv@v10.0.1
         with:
           version: "0.12.5"
+      - name: Prepare pinned runtime
+        run: python3 -B ../../../scripts/runtime.py prepare
       - name: Run page freeze tests
         working-directory: ${{ github.workspace }}
         run: python3 -B -m unittest discover -s tools/page_change_freeze/tests -v
       - name: Run scripts/test.sh
+        run: scripts/test.sh
+      - name: Test shared benchmark contracts and reference reducer
+        working-directory: experiments/scheduled-task-learning/benchmark-core
         run: scripts/test.sh

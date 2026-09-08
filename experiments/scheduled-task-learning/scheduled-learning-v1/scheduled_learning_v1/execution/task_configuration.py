@@ -147,7 +147,7 @@ def build_task_configuration(
 def swift_runtime_identity(repository_root: Path, evaluation_root: Path) -> dict[str, str]:
     """Reproduce Swift's system-prompt digests and root-sensitive policy version."""
 
-    prompts = _system_prompts(repository_root / _SYSTEM_PROMPT_SOURCE)
+    prompts = _system_prompts(swift_system_prompt_source(repository_root))
     minimal = prompts["minimal"]
     proactive = prompts["proactive"]
     parameter_json = json.dumps(
@@ -185,6 +185,14 @@ def swift_runtime_identity(repository_root: Path, evaluation_root: Path) -> dict
         "system_prompt_sha256": hashlib.sha256(minimal.encode()).hexdigest(),
         "proactive_system_prompt_sha256": hashlib.sha256(proactive.encode()).hexdigest(),
     }
+
+
+def swift_system_prompt_source(repository_root: Path) -> Path:
+    """Locate pinned product source, retaining the original layout for historical repositories."""
+
+    if (repository_root / "runtime.lock.json").is_file():
+        return repository_root / ".runtime" / "product" / _SYSTEM_PROMPT_SOURCE
+    return repository_root / _SYSTEM_PROMPT_SOURCE
 
 
 def manifest_binding(

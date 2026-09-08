@@ -12,6 +12,7 @@ EXPECTED_STEPS = Counter(
         "astral-sh/setup-uv@v10.0.1": 2,
         "scripts/lint.sh": 1,
         "scripts/test.sh": 1,
+        "python3 -B ../../../scripts/runtime.py prepare": 1,
         "uv run python -B -m scheduled_learning_v1.conformance .": 1,
     }
 )

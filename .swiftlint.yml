@@ -7,6 +7,7 @@ included:
   - Tests
 excluded:
   - .build
+  - .runtime
 
 disabled_rules:
   - line_length
