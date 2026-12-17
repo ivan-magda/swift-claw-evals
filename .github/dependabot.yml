@@ -1,0 +1,27 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 21
+    ignore:
+      # The scheduled-learning CI contract test allowlists the exact setup-uv ref.
+      - dependency-name: astral-sh/setup-uv
+        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
+    groups:
+      actions:
+        patterns: ["*"]
+      actions-security:
+        applies-to: security-updates
+        patterns: ["*"]
+  - package-ecosystem: swift
+    directory: /BuildTools
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 21
+      semver-major-days: 30
+      semver-minor-days: 21
+      semver-patch-days: 14
