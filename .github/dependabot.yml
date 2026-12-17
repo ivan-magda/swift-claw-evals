@@ -1,6 +1,8 @@
 version: 2
 updates:
   - package-ecosystem: github-actions
+    assignees:
+      - ivan-magda
     directory: /
     schedule:
       interval: monthly
@@ -19,6 +21,8 @@ updates:
         applies-to: security-updates
         patterns: ["*"]
   - package-ecosystem: swift
+    assignees:
+      - ivan-magda
     directory: /BuildTools
     schedule:
       interval: monthly
