@@ -13,6 +13,8 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+        # Bumping these also needs an update to the CI contract test, so they come as separate PRs.
+        exclude-patterns: ["actions/checkout", "astral-sh/setup-uv"]
       actions-security:
         applies-to: security-updates
         patterns: ["*"]
