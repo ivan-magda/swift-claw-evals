@@ -6,7 +6,7 @@ let package = Package(
   dependencies: [
     .package(
       url: "https://github.com/nicklockwood/SwiftFormat.git",
-      exact: "0.62.1"
+      exact: "0.64.7"
     )
   ],
   targets: [
